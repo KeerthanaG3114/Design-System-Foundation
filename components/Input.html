@@ -1,0 +1,113 @@
+<!--
+  KodNest Premium Build System
+  Input Component
+  
+  Rules:
+  - Clean borders, no heavy shadows
+  - Clear focus state
+  - Consistent with design system
+-->
+
+<template id="input-template">
+  <div class="form-group">
+    <label class="form-group__label" for="input-field" id="input-label" style="display: none;">
+      <slot name="label">Label</slot>
+    </label>
+    <input 
+      class="input" 
+      id="input-field" 
+      type="text"
+      placeholder=""
+    />
+    <span class="form-group__hint" id="input-hint" style="display: none;">
+      <slot name="hint">Hint text</slot>
+    </span>
+  </div>
+</template>
+
+<script>
+  // Input Component Logic
+  class Input extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      
+      const template = document.getElementById('input-template');
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = '../styles/design-system.css';
+      
+      this.shadowRoot.appendChild(styles);
+      this.shadowRoot.appendChild(template.content.cloneNode(true));
+      
+      this.input = this.shadowRoot.getElementById('input-field');
+      this.setupEventForwarding();
+    }
+    
+    static get observedAttributes() {
+      return ['type', 'placeholder', 'value', 'disabled', 'label', 'hint'];
+    }
+    
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue === newValue) return;
+      
+      switch (name) {
+        case 'type':
+          this.input.type = newValue || 'text';
+          break;
+        case 'placeholder':
+          this.input.placeholder = newValue || '';
+          break;
+        case 'value':
+          this.input.value = newValue || '';
+          break;
+        case 'disabled':
+          this.input.disabled = this.hasAttribute('disabled');
+          break;
+        case 'label':
+        case 'hint':
+          this.updateVisibility();
+          break;
+      }
+    }
+    
+    updateVisibility() {
+      const label = this.shadowRoot.getElementById('input-label');
+      const hint = this.shadowRoot.getElementById('input-hint');
+      
+      const hasLabel = this.hasAttribute('label') || this.querySelector('[slot="label"]');
+      const hasHint = this.hasAttribute('hint') || this.querySelector('[slot="hint"]');
+      
+      label.style.display = hasLabel ? 'block' : 'none';
+      hint.style.display = hasHint ? 'block' : 'none';
+    }
+    
+    setupEventForwarding() {
+      // Forward common events to the custom element
+      ['input', 'change', 'focus', 'blur'].forEach(eventName => {
+        this.input.addEventListener(eventName, (e) => {
+          const customEvent = new CustomEvent(eventName, {
+            bubbles: true,
+            composed: true,
+            detail: { value: this.input.value, originalEvent: e }
+          });
+          this.dispatchEvent(customEvent);
+        });
+      });
+    }
+    
+    get value() {
+      return this.input.value;
+    }
+    
+    set value(val) {
+      this.input.value = val;
+    }
+    
+    connectedCallback() {
+      this.updateVisibility();
+    }
+  }
+  
+  customElements.define('kodnest-input', Input);
+</script>

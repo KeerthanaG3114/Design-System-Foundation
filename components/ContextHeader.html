@@ -1,0 +1,42 @@
+<!--
+  KodNest Premium Build System
+  Context Header Component
+  
+  Structure:
+  - Large serif headline
+  - 1-line subtext
+  - Clear purpose, no hype language
+-->
+
+<template id="context-header-template">
+  <section class="context-header">
+    <div class="context-header__content">
+      <h1 class="context-header__title">
+        <slot name="title">Build Your SaaS Foundation</slot>
+      </h1>
+      <p class="context-header__subtitle">
+        <slot name="subtitle">Complete each step to create a production-ready application with confidence.</slot>
+      </p>
+    </div>
+  </section>
+</template>
+
+<script>
+  // Context Header Component Logic
+  class ContextHeader extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      
+      const template = document.getElementById('context-header-template');
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = '../styles/design-system.css';
+      
+      this.shadowRoot.appendChild(styles);
+      this.shadowRoot.appendChild(template.content.cloneNode(true));
+    }
+  }
+  
+  customElements.define('kodnest-context-header', ContextHeader);
+</script>

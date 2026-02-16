@@ -1,0 +1,73 @@
+<!--
+  KodNest Premium Build System
+  Button Component
+  
+  Rules:
+  - Primary button = solid deep red
+  - Secondary = outlined
+  - Same hover effect and border radius everywhere
+  - Transitions: 150–200ms, ease-in-out, no bounce
+-->
+
+<template id="button-template">
+  <button class="btn" type="button">
+    <slot name="icon"></slot>
+    <slot>Button</slot>
+  </button>
+</template>
+
+<script>
+  // Button Component Logic
+  class Button extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      
+      const template = document.getElementById('button-template');
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = '../styles/design-system.css';
+      
+      this.shadowRoot.appendChild(styles);
+      this.shadowRoot.appendChild(template.content.cloneNode(true));
+      
+      this.button = this.shadowRoot.querySelector('button');
+      this.setupAttributes();
+    }
+    
+    static get observedAttributes() {
+      return ['variant', 'size', 'disabled', 'type'];
+    }
+    
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue === newValue) return;
+      this.setupAttributes();
+    }
+    
+    setupAttributes() {
+      // Variant
+      const variant = this.getAttribute('variant') || 'secondary';
+      this.button.className = `btn btn--${variant}`;
+      
+      // Size
+      const size = this.getAttribute('size');
+      if (size) {
+        this.button.classList.add(`btn--${size}`);
+      }
+      
+      // Disabled
+      const disabled = this.hasAttribute('disabled');
+      this.button.disabled = disabled;
+      
+      // Type
+      const type = this.getAttribute('type') || 'button';
+      this.button.type = type;
+    }
+    
+    connectedCallback() {
+      this.setupAttributes();
+    }
+  }
+  
+  customElements.define('kodnest-button', Button);
+</script>

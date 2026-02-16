@@ -1,0 +1,144 @@
+<!--
+  KodNest Premium Build System
+  Secondary Panel Component
+  
+  Structure:
+  - Step explanation (short)
+  - Copyable prompt box
+  - Buttons: Copy, Build in Lovable, It Worked, Error, Add Screenshot
+  - Calm styling
+-->
+
+<template id="secondary-panel-template">
+  <aside class="side-panel">
+    <!-- Step Explanation Section -->
+    <div class="side-panel__section">
+      <h4 class="side-panel__title">
+        <slot name="explanation-title">Step Explanation</slot>
+      </h4>
+      <p class="side-panel__text">
+        <slot name="explanation-text">Follow the instructions carefully to complete this step.</slot>
+      </p>
+    </div>
+    
+    <!-- Prompt Box Section -->
+    <div class="side-panel__section" id="prompt-section" style="display: none;">
+      <h4 class="side-panel__title">Prompt</h4>
+      <div class="prompt-box" id="prompt-box">
+        <slot name="prompt">No prompt available.</slot>
+      </div>
+      <button class="btn btn--secondary btn--sm" id="copy-btn" style="width: 100%;">
+        Copy to Clipboard
+      </button>
+    </div>
+    
+    <!-- Action Buttons Section -->
+    <div class="side-panel__section">
+      <h4 class="side-panel__title">Actions</h4>
+      <div class="action-group">
+        <button class="btn btn--primary btn--sm" id="btn-build">
+          Build in Lovable
+        </button>
+        <button class="btn btn--success btn--sm" id="btn-worked">
+          It Worked
+        </button>
+        <button class="btn btn--secondary btn--sm" id="btn-error">
+          Error
+        </button>
+        <button class="btn btn--secondary btn--sm" id="btn-screenshot">
+          Add Screenshot
+        </button>
+      </div>
+    </div>
+  </aside>
+</template>
+
+<script>
+  // Secondary Panel Component Logic
+  class SecondaryPanel extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      
+      const template = document.getElementById('secondary-panel-template');
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = '../styles/design-system.css';
+      
+      this.shadowRoot.appendChild(styles);
+      this.shadowRoot.appendChild(template.content.cloneNode(true));
+      
+      this.setupEventListeners();
+      this.updatePromptVisibility();
+    }
+    
+    static get observedAttributes() {
+      return ['prompt'];
+    }
+    
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue === newValue) return;
+      
+      if (name === 'prompt') {
+        this.updatePromptVisibility();
+      }
+    }
+    
+    updatePromptVisibility() {
+      const promptSection = this.shadowRoot.getElementById('prompt-section');
+      const hasPrompt = this.hasAttribute('prompt') || this.querySelector('[slot="prompt"]');
+      promptSection.style.display = hasPrompt ? 'block' : 'none';
+    }
+    
+    setupEventListeners() {
+      // Copy button
+      const copyBtn = this.shadowRoot.getElementById('copy-btn');
+      copyBtn.addEventListener('click', () => this.copyPrompt());
+      
+      // Action buttons
+      const buildBtn = this.shadowRoot.getElementById('btn-build');
+      const workedBtn = this.shadowRoot.getElementById('btn-worked');
+      const errorBtn = this.shadowRoot.getElementById('btn-error');
+      const screenshotBtn = this.shadowRoot.getElementById('btn-screenshot');
+      
+      buildBtn.addEventListener('click', () => this.dispatchAction('build'));
+      workedBtn.addEventListener('click', () => this.dispatchAction('worked'));
+      errorBtn.addEventListener('click', () => this.dispatchAction('error'));
+      screenshotBtn.addEventListener('click', () => this.dispatchAction('screenshot'));
+    }
+    
+    async copyPrompt() {
+      const promptBox = this.shadowRoot.getElementById('prompt-box');
+      const promptText = promptBox.textContent.trim();
+      
+      try {
+        await navigator.clipboard.writeText(promptText);
+        this.dispatchEvent(new CustomEvent('prompt-copied', {
+          bubbles: true,
+          composed: true,
+          detail: { success: true }
+        }));
+      } catch (err) {
+        this.dispatchEvent(new CustomEvent('prompt-copied', {
+          bubbles: true,
+          composed: true,
+          detail: { success: false, error: err }
+        }));
+      }
+    }
+    
+    dispatchAction(action) {
+      this.dispatchEvent(new CustomEvent('panel-action', {
+        bubbles: true,
+        composed: true,
+        detail: { action: action }
+      }));
+    }
+    
+    connectedCallback() {
+      this.updatePromptVisibility();
+    }
+  }
+  
+  customElements.define('kodnest-secondary-panel', SecondaryPanel);
+</script>

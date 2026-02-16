@@ -1,0 +1,67 @@
+<!--
+  KodNest Premium Build System
+  Card Component
+  
+  Clean cards, predictable components, no crowding
+  Subtle border, no drop shadows, balanced padding
+-->
+
+<template id="card-template">
+  <div class="card">
+    <div class="card__header" id="card-header" style="display: none;">
+      <h3 class="card__title">
+        <slot name="title">Card Title</slot>
+      </h3>
+      <p class="card__description">
+        <slot name="description">Card description goes here.</slot>
+      </p>
+    </div>
+    <div class="card__content">
+      <slot name="content">Card content goes here.</slot>
+    </div>
+  </div>
+</template>
+
+<script>
+  // Card Component Logic
+  class Card extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      
+      const template = document.getElementById('card-template');
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = '../styles/design-system.css';
+      
+      this.shadowRoot.appendChild(styles);
+      this.shadowRoot.appendChild(template.content.cloneNode(true));
+      
+      this.updateHeaderVisibility();
+    }
+    
+    static get observedAttributes() {
+      return ['title', 'description'];
+    }
+    
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue !== newValue) {
+        this.updateHeaderVisibility();
+      }
+    }
+    
+    updateHeaderVisibility() {
+      const header = this.shadowRoot.getElementById('card-header');
+      const hasTitle = this.hasAttribute('title') || this.querySelector('[slot="title"]');
+      const hasDescription = this.hasAttribute('description') || this.querySelector('[slot="description"]');
+      
+      header.style.display = (hasTitle || hasDescription) ? 'block' : 'none';
+    }
+    
+    connectedCallback() {
+      this.updateHeaderVisibility();
+    }
+  }
+  
+  customElements.define('kodnest-card', Card);
+</script>

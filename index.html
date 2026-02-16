@@ -1,0 +1,247 @@
+<!--
+  KodNest Premium Build System
+  Design System Demo Page
+  
+  Global Layout Structure:
+  [Top Bar] → [Context Header] → [Primary Workspace + Secondary Panel] → [Proof Footer]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KodNest Premium Build System</title>
+  <link rel="stylesheet" href="styles/design-system.css">
+  <style>
+    /* Demo page specific styles */
+    .demo-section {
+      margin-bottom: var(--space-4);
+    }
+    
+    .demo-section__title {
+      font-family: var(--font-serif);
+      font-size: var(--font-size-xl);
+      margin-bottom: var(--space-2);
+      padding-bottom: var(--space-1);
+      border-bottom: 1px solid var(--color-border);
+    }
+    
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-2);
+    }
+    
+    .demo-item {
+      padding: var(--space-2);
+      background-color: var(--color-background);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-md);
+    }
+    
+    .demo-item__label {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-1);
+      text-transform: uppercase;
+      letter-spacing: var(--letter-spacing-wide);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-bar__left">
+        <span class="top-bar__project-name">KodNest Premium Build System</span>
+      </div>
+      <div class="top-bar__center">
+        <span class="top-bar__progress">Step 1 / 5</span>
+      </div>
+      <div class="top-bar__right">
+        <span class="status-badge status-badge--in-progress">
+          <span class="status-badge__dot"></span>
+          <span class="status-badge__text">In Progress</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- CONTEXT HEADER -->
+    <section class="context-header">
+      <div class="context-header__content">
+        <h1 class="context-header__title">Design System Foundation</h1>
+        <p class="context-header__subtitle">A calm, intentional interface system for building premium SaaS products with confidence and coherence.</p>
+      </div>
+    </section>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- PRIMARY WORKSPACE (70%) -->
+      <div class="workspace__primary">
+        <!-- Component Showcase Card -->
+        <div class="card">
+          <div class="card__header">
+            <h3 class="card__title">Component Library</h3>
+            <p class="card__description">All components follow the design system rules: consistent spacing, intentional colors, calm interactions.</p>
+          </div>
+          <div class="card__content">
+            <!-- Buttons Demo -->
+            <div class="demo-section">
+              <h4 class="demo-section__title">Buttons</h4>
+              <div class="demo-grid">
+                <div class="demo-item">
+                  <div class="demo-item__label">Primary</div>
+                  <button class="btn btn--primary">Primary Action</button>
+                </div>
+                <div class="demo-item">
+                  <div class="demo-item__label">Secondary</div>
+                  <button class="btn btn--secondary">Secondary Action</button>
+                </div>
+                <div class="demo-item">
+                  <div class="demo-item__label">Success</div>
+                  <button class="btn btn--success">Success Action</button>
+                </div>
+                <div class="demo-item">
+                  <div class="demo-item__label">Disabled</div>
+                  <button class="btn btn--primary" disabled>Disabled</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inputs Demo -->
+            <div class="demo-section">
+              <h4 class="demo-section__title">Form Inputs</h4>
+              <div class="form-group">
+                <label class="form-group__label" for="demo-input">Text Input</label>
+                <input type="text" class="input" id="demo-input" placeholder="Enter your text here">
+                <span class="form-group__hint">This is a hint text to guide the user.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-group__label" for="demo-textarea">Textarea</label>
+                <textarea class="input textarea" id="demo-textarea" rows="4" placeholder="Enter longer text here..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error State Demo -->
+        <div class="card">
+          <div class="card__header">
+            <h3 class="card__title">Error States</h3>
+            <p class="card__description">Errors explain what went wrong and how to fix it. Never blame the user.</p>
+          </div>
+          <div class="card__content">
+            <div class="error-state">
+              <h4 class="error-state__title">Unable to Save Changes</h4>
+              <p class="error-state__message">The connection to the server was interrupted. Your changes have not been lost.</p>
+              <div class="error-state__action">
+                <button class="btn btn--secondary btn--sm">Try Again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State Demo -->
+        <div class="card">
+          <div class="card__header">
+            <h3 class="card__title">Empty States</h3>
+            <p class="card__description">Empty states provide next actions. They never feel dead.</p>
+          </div>
+          <div class="card__content">
+            <div class="empty-state">
+              <h4 class="empty-state__title">No Projects Yet</h4>
+              <p class="empty-state__message">Create your first project to start building with the KodNest system.</p>
+              <button class="btn btn--primary">Create Project</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECONDARY PANEL (30%) -->
+      <aside class="workspace__secondary">
+        <div class="side-panel">
+          <!-- Step Explanation -->
+          <div class="side-panel__section">
+            <h4 class="side-panel__title">Current Step</h4>
+            <p class="side-panel__text">
+              Review the design system components and understand how they work together. Each element has been carefully crafted for consistency.
+            </p>
+          </div>
+
+          <!-- Prompt Box -->
+          <div class="side-panel__section">
+            <h4 class="side-panel__title">Prompt</h4>
+            <div class="prompt-box">Create a new card component with title, description, and content slots. Use the design system CSS variables for all styling.</div>
+            <button class="btn btn--secondary btn--sm" style="width: 100%; margin-top: var(--space-1);">
+              Copy to Clipboard
+            </button>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="side-panel__section">
+            <h4 class="side-panel__title">Actions</h4>
+            <div class="action-group">
+              <button class="btn btn--primary btn--sm">Build in Lovable</button>
+              <button class="btn btn--success btn--sm">It Worked</button>
+              <button class="btn btn--secondary btn--sm">Error</button>
+              <button class="btn btn--secondary btn--sm">Add Screenshot</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PROOF FOOTER -->
+    <footer class="proof-footer">
+      <div class="proof-footer__content">
+        <h3 class="proof-footer__title">Completion Checklist</h3>
+        <div class="proof-checklist">
+          <div class="proof-item">
+            <div class="proof-item__checkbox" role="checkbox" tabindex="0" aria-checked="false"></div>
+            <span class="proof-item__label">UI Built</span>
+          </div>
+          <div class="proof-item">
+            <div class="proof-item__checkbox" role="checkbox" tabindex="0" aria-checked="false"></div>
+            <span class="proof-item__label">Logic Working</span>
+          </div>
+          <div class="proof-item">
+            <div class="proof-item__checkbox" role="checkbox" tabindex="0" aria-checked="false"></div>
+            <span class="proof-item__label">Test Passed</span>
+          </div>
+          <div class="proof-item">
+            <div class="proof-item__checkbox" role="checkbox" tabindex="0" aria-checked="false"></div>
+            <span class="proof-item__label">Deployed</span>
+          </div>
+        </div>
+        <div class="proof-input" id="proof-input-container" style="display: none;">
+          <label class="proof-input__label" for="proof-evidence">Proof of completion:</label>
+          <textarea class="proof-input__field" id="proof-evidence" placeholder="Describe what you completed, include links to commits, screenshots, or deployment URLs..."></textarea>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Proof checklist interaction
+    document.querySelectorAll('.proof-item__checkbox').forEach(checkbox => {
+      checkbox.addEventListener('click', function() {
+        const isChecked = this.getAttribute('aria-checked') === 'true';
+        this.setAttribute('aria-checked', !isChecked);
+        this.classList.toggle('proof-item__checkbox--checked', !isChecked);
+        this.closest('.proof-item').classList.toggle('proof-item--completed', !isChecked);
+        
+        // Show proof input if any item is checked
+        const anyChecked = document.querySelectorAll('.proof-item__checkbox--checked').length > 0;
+        document.getElementById('proof-input-container').style.display = anyChecked ? 'block' : 'none';
+      });
+      
+      checkbox.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.click();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

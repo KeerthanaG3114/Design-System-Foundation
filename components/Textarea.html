@@ -1,0 +1,111 @@
+<!--
+  KodNest Premium Build System
+  Textarea Component
+  
+  Rules:
+  - Clean borders, no heavy shadows
+  - Clear focus state
+  - Resizable vertically
+-->
+
+<template id="textarea-template">
+  <div class="form-group">
+    <label class="form-group__label" for="textarea-field" id="textarea-label" style="display: none;">
+      <slot name="label">Label</slot>
+    </label>
+    <textarea 
+      class="input textarea" 
+      id="textarea-field"
+      placeholder=""
+    ></textarea>
+    <span class="form-group__hint" id="textarea-hint" style="display: none;">
+      <slot name="hint">Hint text</slot>
+    </span>
+  </div>
+</template>
+
+<script>
+  // Textarea Component Logic
+  class Textarea extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      
+      const template = document.getElementById('textarea-template');
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = '../styles/design-system.css';
+      
+      this.shadowRoot.appendChild(styles);
+      this.shadowRoot.appendChild(template.content.cloneNode(true));
+      
+      this.textarea = this.shadowRoot.getElementById('textarea-field');
+      this.setupEventForwarding();
+    }
+    
+    static get observedAttributes() {
+      return ['placeholder', 'value', 'disabled', 'label', 'hint', 'rows'];
+    }
+    
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue === newValue) return;
+      
+      switch (name) {
+        case 'placeholder':
+          this.textarea.placeholder = newValue || '';
+          break;
+        case 'value':
+          this.textarea.value = newValue || '';
+          break;
+        case 'disabled':
+          this.textarea.disabled = this.hasAttribute('disabled');
+          break;
+        case 'rows':
+          this.textarea.rows = newValue || 4;
+          break;
+        case 'label':
+        case 'hint':
+          this.updateVisibility();
+          break;
+      }
+    }
+    
+    updateVisibility() {
+      const label = this.shadowRoot.getElementById('textarea-label');
+      const hint = this.shadowRoot.getElementById('textarea-hint');
+      
+      const hasLabel = this.hasAttribute('label') || this.querySelector('[slot="label"]');
+      const hasHint = this.hasAttribute('hint') || this.querySelector('[slot="hint"]');
+      
+      label.style.display = hasLabel ? 'block' : 'none';
+      hint.style.display = hasHint ? 'block' : 'none';
+    }
+    
+    setupEventForwarding() {
+      ['input', 'change', 'focus', 'blur'].forEach(eventName => {
+        this.textarea.addEventListener(eventName, (e) => {
+          const customEvent = new CustomEvent(eventName, {
+            bubbles: true,
+            composed: true,
+            detail: { value: this.textarea.value, originalEvent: e }
+          });
+          this.dispatchEvent(customEvent);
+        });
+      });
+    }
+    
+    get value() {
+      return this.textarea.value;
+    }
+    
+    set value(val) {
+      this.textarea.value = val;
+    }
+    
+    connectedCallback() {
+      this.updateVisibility();
+    }
+  }
+  
+  customElements.define('kodnest-textarea', Textarea);
+</script>

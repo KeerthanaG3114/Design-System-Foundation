@@ -1,0 +1,124 @@
+<!--
+  KodNest Premium Build System
+  Proof Footer Component
+  
+  Structure:
+  - Checklist style: □ UI Built □ Logic Working □ Test Passed □ Deployed
+  - Each checkbox requires user proof input
+-->
+
+<template id="proof-footer-template">
+  <footer class="proof-footer">
+    <div class="proof-footer__content">
+      <h3 class="proof-footer__title">Completion Checklist</h3>
+      
+      <div class="proof-checklist">
+        <div class="proof-item" data-proof="ui-built">
+          <div class="proof-item__checkbox" role="checkbox" tabindex="0" aria-checked="false"></div>
+          <span class="proof-item__label">UI Built</span>
+        </div>
+        
+        <div class="proof-item" data-proof="logic-working">
+          <div class="proof-item__checkbox" role="checkbox" tabindex="0" aria-checked="false"></div>
+          <span class="proof-item__label">Logic Working</span>
+        </div>
+        
+        <div class="proof-item" data-proof="test-passed">
+          <div class="proof-item__checkbox" role="checkbox" tabindex="0" aria-checked="false"></div>
+          <span class="proof-item__label">Test Passed</span>
+        </div>
+        
+        <div class="proof-item" data-proof="deployed">
+          <div class="proof-item__checkbox" role="checkbox" tabindex="0" aria-checked="false"></div>
+          <span class="proof-item__label">Deployed</span>
+        </div>
+      </div>
+      
+      <div class="proof-input" id="proof-input-container" style="display: none;">
+        <label class="proof-input__label" for="proof-evidence">Proof of completion:</label>
+        <textarea 
+          class="proof-input__field" 
+          id="proof-evidence" 
+          placeholder="Describe what you completed, include links to commits, screenshots, or deployment URLs..."
+        ></textarea>
+      </div>
+    </div>
+  </footer>
+</template>
+
+<script>
+  // Proof Footer Component Logic
+  class ProofFooter extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      
+      const template = document.getElementById('proof-footer-template');
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = '../styles/design-system.css';
+      
+      this.shadowRoot.appendChild(styles);
+      this.shadowRoot.appendChild(template.content.cloneNode(true));
+      
+      this.proofItems = new Map();
+      this.setupEventListeners();
+    }
+    
+    setupEventListeners() {
+      const checkboxes = this.shadowRoot.querySelectorAll('.proof-item__checkbox');
+      
+      checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('click', () => this.toggleCheckbox(checkbox));
+        checkbox.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.toggleCheckbox(checkbox);
+          }
+        });
+      });
+      
+      // Show proof input when any item is checked
+      this.shadowRoot.addEventListener('proof-item-toggled', () => {
+        this.updateProofInputVisibility();
+      });
+    }
+    
+    toggleCheckbox(checkbox) {
+      const isChecked = checkbox.getAttribute('aria-checked') === 'true';
+      const newState = !isChecked;
+      
+      checkbox.setAttribute('aria-checked', newState);
+      checkbox.classList.toggle('proof-item__checkbox--checked', newState);
+      
+      const proofItem = checkbox.closest('.proof-item');
+      proofItem.classList.toggle('proof-item--completed', newState);
+      
+      const proofType = proofItem.dataset.proof;
+      this.proofItems.set(proofType, newState);
+      
+      // Dispatch custom event
+      this.shadowRoot.dispatchEvent(new CustomEvent('proof-item-toggled', {
+        bubbles: true,
+        composed: true,
+        detail: { type: proofType, checked: newState }
+      }));
+    }
+    
+    updateProofInputVisibility() {
+      const hasCheckedItems = Array.from(this.proofItems.values()).some(v => v);
+      const inputContainer = this.shadowRoot.getElementById('proof-input-container');
+      inputContainer.style.display = hasCheckedItems ? 'block' : 'none';
+    }
+    
+    getProofData() {
+      const evidence = this.shadowRoot.getElementById('proof-evidence').value;
+      return {
+        items: Object.fromEntries(this.proofItems),
+        evidence: evidence
+      };
+    }
+  }
+  
+  customElements.define('kodnest-proof-footer', ProofFooter);
+</script>

@@ -1,0 +1,92 @@
+<!--
+  KodNest Premium Build System
+  Top Bar Component
+  
+  Structure:
+  - Left: Project name
+  - Center: Progress indicator (Step X / Y)
+  - Right: Status badge (Not Started / In Progress / Shipped)
+-->
+
+<template id="top-bar-template">
+  <header class="top-bar">
+    <div class="top-bar__left">
+      <span class="top-bar__project-name">KodNest Premium Build System</span>
+    </div>
+    
+    <div class="top-bar__center">
+      <span class="top-bar__progress">Step <span class="top-bar__current-step">1</span> / <span class="top-bar__total-steps">5</span></span>
+    </div>
+    
+    <div class="top-bar__right">
+      <span class="status-badge status-badge--not-started" id="status-badge">
+        <span class="status-badge__dot"></span>
+        <span class="status-badge__text">Not Started</span>
+      </span>
+    </div>
+  </header>
+</template>
+
+<script>
+  // Top Bar Component Logic
+  class TopBar extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      
+      const template = document.getElementById('top-bar-template');
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = '../styles/design-system.css';
+      
+      this.shadowRoot.appendChild(styles);
+      this.shadowRoot.appendChild(template.content.cloneNode(true));
+    }
+    
+    static get observedAttributes() {
+      return ['current-step', 'total-steps', 'status'];
+    }
+    
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue === newValue) return;
+      
+      switch (name) {
+        case 'current-step':
+          this.shadowRoot.querySelector('.top-bar__current-step').textContent = newValue;
+          break;
+        case 'total-steps':
+          this.shadowRoot.querySelector('.top-bar__total-steps').textContent = newValue;
+          break;
+        case 'status':
+          this.updateStatus(newValue);
+          break;
+      }
+    }
+    
+    updateStatus(status) {
+      const badge = this.shadowRoot.querySelector('#status-badge');
+      const badgeText = badge.querySelector('.status-badge__text');
+      
+      // Remove all status classes
+      badge.classList.remove('status-badge--not-started', 'status-badge--in-progress', 'status-badge--shipped');
+      
+      // Add appropriate class and text
+      switch (status) {
+        case 'not-started':
+          badge.classList.add('status-badge--not-started');
+          badgeText.textContent = 'Not Started';
+          break;
+        case 'in-progress':
+          badge.classList.add('status-badge--in-progress');
+          badgeText.textContent = 'In Progress';
+          break;
+        case 'shipped':
+          badge.classList.add('status-badge--shipped');
+          badgeText.textContent = 'Shipped';
+          break;
+      }
+    }
+  }
+  
+  customElements.define('kodnest-top-bar', TopBar);
+</script>
